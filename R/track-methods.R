@@ -123,14 +123,14 @@ read.DeponsTrack <- function (fname, title = "NA", landscape = "NA", simtime = "
     simtime <- get.simtime(fname)
   tracks <- list()
   ids <- sort(unique(raw.data$Id))
-  for (i in length(ids)) {
+  for (i in seq_along(ids)) {
     id <- ids[i]
     one.track <- raw.data[raw.data$Id == id, ]
     ot.coords <- one.track[, c("UtmX", "UtmY")]
     colnames(ot.coords) <- c("x", "y")
     ot.data <- one.track[, c("tick", "Id", "EnergyLevel",
                              "DeterStrength", "DispersalMode", "PSMActive", "PSMTargetUtmX",
-                             "PSMTargetUtmX")]
+                             "PSMTargetUtmY")]
     if (is.na(as.character(crs)))
       crs <- as.character(NA)
     one.track.spdf <- sp::SpatialPointsDataFrame(ot.coords,
