@@ -69,6 +69,19 @@ setMethod("summary", "DeponsTrack",
 )
 
 
+# DEPONS 3.2 reports turbine and ship deterrence separately.
+.track_data <- function(track) {
+  strength <- if ("DeterStrength" %in% names(track)) {
+    "DeterStrength"
+  } else {
+    c("DeterTurbineStrength", "DeterShipStrength")
+  }
+  track[, c("tick", "Id", "EnergyLevel", strength,
+            base::intersect("LoudestShipSPL", names(track)), "DispersalMode",
+            "PSMActive", "PSMTargetUtmX", "PSMTargetUtmY")]
+}
+
+
 #' @title Reading DEPONS track files
 #' @description Function  for reading movement tracks produced by DEPONS. These
 #' describe movements of simulated animals within the simulation landscape, where
@@ -128,9 +141,7 @@ read.DeponsTrack <- function (fname, title = "NA", landscape = "NA", simtime = "
     one.track <- raw.data[raw.data$Id == id, ]
     ot.coords <- one.track[, c("UtmX", "UtmY")]
     colnames(ot.coords) <- c("x", "y")
-    ot.data <- one.track[, c("tick", "Id", "EnergyLevel",
-                             "DeterStrength", "DispersalMode", "PSMActive", "PSMTargetUtmX",
-                             "PSMTargetUtmY")]
+    ot.data <- .track_data(one.track)
     if (is.na(as.character(crs)))
       crs <- as.character(NA)
     one.track.spdf <- sp::SpatialPointsDataFrame(ot.coords,

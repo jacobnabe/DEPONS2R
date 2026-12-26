@@ -643,9 +643,7 @@ read.DeponsTrackBatch <- function(dir, par, title = "NA", landscape = "NA", simt
         one_track <- run_tracks[run_tracks$Id == id, ]
         ot_coords <- one_track[, c("UtmX", "UtmY")]
         colnames(ot_coords) <- c("x", "y")
-        ot_data <- one_track[, c("tick", "Id", "EnergyLevel", "DeterStrength",
-                                 "DispersalMode", "PSMActive", "PSMTargetUtmX",
-                                 "PSMTargetUtmY")]
+        ot_data <- .track_data(one_track)
         track <- sp::SpatialPointsDataFrame(ot_coords, ot_data,
                                             proj4string = sp::CRS(crs))
         tracks[[j]] <- track
