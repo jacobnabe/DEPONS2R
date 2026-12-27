@@ -89,6 +89,19 @@ calib_01 <- function(depons_track) {
 
 calib_02 <- function(track_cleaned, option, h) {
 
+  # Each animal needs its own displacement origin, path and residence times.
+  if (anyNA(track_cleaned$Id)) {
+    stop("Every position needs an Id.")
+  }
+  if (is.factor(track_cleaned$Id)) {
+    track_cleaned$Id <- droplevels(track_cleaned$Id)
+  }
+  if (length(unique(track_cleaned$Id)) > 1L) {
+    tracks <- split(track_cleaned, track_cleaned$Id)
+    metrics <- lapply(tracks, calib_02, option = option, h = h)
+    return(do.call(rbind, unname(metrics)))
+  }
+
   coordinates(track_cleaned) <- ~ x + y
 
   # Home Range
