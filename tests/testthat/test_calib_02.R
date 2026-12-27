@@ -21,6 +21,12 @@ test_that("calib_02 keeps movement metrics with each animal's home range", {
   expect_equal(calib_02(tracks[tracks$Id == 2, ], "large", "href"),
                calib_02(b, "large", "href"))
 
+  # Distinct numeric IDs can share a printed label.
+  long_ids <- tracks
+  long_ids$Id <- 2026122600000000 + as.integer(long_ids$Id)
+  expect_equal(calib_02(long_ids, "large", "href"),
+               rbind(calib_02(a, "large", "href"), calib_02(b, "large", "href")))
+
   tracks$Id[1] <- NA
   expect_error(calib_02(tracks, "large", "href"), "Id")
 })

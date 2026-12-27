@@ -96,8 +96,10 @@ calib_02 <- function(track_cleaned, option, h) {
   if (is.factor(track_cleaned$Id)) {
     track_cleaned$Id <- droplevels(track_cleaned$Id)
   }
-  if (length(unique(track_cleaned$Id)) > 1L) {
-    tracks <- split(track_cleaned, track_cleaned$Id)
+  ids <- sort(unique(track_cleaned$Id))
+  if (length(ids) > 1L) {
+    # Match before splitting so large numeric IDs are not rounded to labels.
+    tracks <- split(track_cleaned, match(track_cleaned$Id, ids))
     metrics <- lapply(tracks, calib_02, option = option, h = h)
     return(do.call(rbind, unname(metrics)))
   }
